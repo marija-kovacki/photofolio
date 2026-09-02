@@ -74,8 +74,8 @@ document.addEventListener('keydown', (e) => {
 
 // Email obfuscation to protect from spam bots
 ;(function protectEmails() {
-  // Obfuscated email (base64 encoded: "contact.marijak@proton.me")
-  const encodedEmail = 'Y29udGFjdC5tYXJpamFrQHByb3Rvbi5tZQ=='
+  // Obfuscated email (base64 encoded: "contact.marijak@gmail.com")
+  const encodedEmail = 'Y29udGFjdC5tYXJpamFrQGdtYWlsLmNvbQ=='
 
   // Decode base64
   const decodeEmail = (encoded) => {
