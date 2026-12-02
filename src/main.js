@@ -70,7 +70,7 @@ if (gallery) {
   })
 }
 
-// Close lightbox by clicking Close button or backdrop
+// Close lightbox by clicking
 if (lightbox) {
   lightbox.addEventListener('click', (e) => {
     if (e.target.closest('[data-close]')) {
@@ -79,18 +79,18 @@ if (lightbox) {
   })
 }
 
-// Keyboard interaction
+// Keyboard
 document.addEventListener('keydown', (e) => {
   if (!lightbox || !lightbox.classList.contains('is-open')) return
 
-  // Close with Escape
+  // Escape
   if (e.key === 'Escape') {
     e.preventDefault()
     closeLightbox()
     return
   }
 
-  // Focus trap
+  // Trap in modal
   if (e.key === 'Tab') {
     const focusableElements = lightbox.querySelectorAll(
       'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
@@ -108,7 +108,7 @@ document.addEventListener('keydown', (e) => {
     const firstElement = focusable[0]
     const lastElement = focusable[focusable.length - 1]
 
-    // Shift + Tab: move to last element
+    // Shift + Tab move
     if (
       e.shiftKey &&
       (document.activeElement === firstElement || !lightbox.contains(document.activeElement))
@@ -117,7 +117,7 @@ document.addEventListener('keydown', (e) => {
       lastElement.focus()
     }
 
-    // Tab: move to first element
+    // Tab: move to first el
     else if (
       !e.shiftKey &&
       (document.activeElement === lastElement || !lightbox.contains(document.activeElement))
@@ -127,10 +127,7 @@ document.addEventListener('keydown', (e) => {
     }
   }
 })
-
-// Email obfuscation to protect from spam bots
 ;(function protectEmails() {
-  // Obfuscated email (base64 encoded: "contact.marijak@gmail.com")
   const encodedEmail = 'Y29udGFjdC5tYXJpamFrQGdtYWlsLmNvbQ=='
 
   // Decode email
