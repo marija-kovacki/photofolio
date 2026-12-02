@@ -18,8 +18,3 @@ All photographs and visual works displayed in this repository and on the website
 Images and artworks may not be copied, reproduced, distributed, or used without explicit permission from the author.
 
 The source code may be used for learning purposes, but not for reusing the photographic content.
-
-## Contact
-
-For collaboration or usage inquiries:
-noty0urmuse@proton.me
