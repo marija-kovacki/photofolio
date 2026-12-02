@@ -152,7 +152,6 @@ document.addEventListener('keydown', (e) => {
 
     if (isIcon) {
       element.setAttribute('href', mailtoLink)
-      element.setAttribute('aria-label', `Email: ${email}`)
     } else {
       const link = document.createElement('a')
       link.href = mailtoLink
