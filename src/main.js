@@ -1,45 +1,63 @@
-const gallery = document.getElementById('gallery')
+const gallery = document.querySelector('.gallery')
 const lightbox = document.getElementById('lightbox')
 const lightboxImg = document.getElementById('lightboxImg')
+const lightboxTitle = document.getElementById('lightboxTitle')
 
 let lastFocused = null
 
-function openLightbox(src, alt = '') {
+// Open lightbox
+function openLightbox(src, title = '', alt = '') {
   if (!lightbox || !lightboxImg) return
+
   lastFocused = document.activeElement
 
   lightboxImg.src = src
   lightboxImg.alt = alt
+
+  if (lightboxTitle) {
+    lightboxTitle.textContent = title
+  }
 
   lightbox.classList.add('is-open')
   lightbox.setAttribute('aria-hidden', 'false')
 
   document.documentElement.style.overflow = 'hidden'
 
-  const closeBtn = lightbox.querySelector('[data-close]')
+  const closeBtn = lightbox.querySelector('.lightbox__close')
   closeBtn?.focus()
 }
 
+// Close lightbox
 function closeLightbox() {
+  if (!lightbox || !lightboxImg) return
+
   lightbox.classList.remove('is-open')
   lightbox.setAttribute('aria-hidden', 'true')
 
   lightboxImg.src = ''
   lightboxImg.alt = ''
 
+  if (lightboxTitle) {
+    lightboxTitle.textContent = ''
+  }
+
   document.documentElement.style.overflow = ''
 
   lastFocused?.focus?.()
+  lastFocused = null
 }
 
+// Open gallery images
 if (gallery) {
   gallery.addEventListener('click', (e) => {
     const card = e.target.closest('.card')
     if (!card) return
 
-    const full = card.dataset.full || card.querySelector('img')?.src
-    const title = card.dataset.title || 'unknown'
     const img = card.querySelector('img')
+    const full = card.dataset.full || img?.src
+    const title = card.dataset.title || 'Untitled'
+
+    if (!full) return
 
     if (window.gtag) {
       gtag('event', 'photo_open', {
@@ -48,27 +66,65 @@ if (gallery) {
       })
     }
 
-    openLightbox(full, img?.alt || '')
+    openLightbox(full, title, img?.alt || '')
   })
 }
 
+// Close lightbox by clicking Close button or backdrop
 if (lightbox) {
   lightbox.addEventListener('click', (e) => {
-    if (e.target.closest('[data-close]') || e.target.hasAttribute('data-close')) {
+    if (e.target.closest('[data-close]')) {
       closeLightbox()
     }
   })
 }
 
-if (lightbox) {
-  lightbox.addEventListener('click', (e) => {
-    if (e.target.classList.contains('lightbox__backdrop')) closeLightbox()
-  })
-}
-
+// Keyboard interaction
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && lightbox && lightbox.classList.contains('is-open')) {
+  if (!lightbox || !lightbox.classList.contains('is-open')) return
+
+  // Close with Escape
+  if (e.key === 'Escape') {
+    e.preventDefault()
     closeLightbox()
+    return
+  }
+
+  // Focus trap
+  if (e.key === 'Tab') {
+    const focusableElements = lightbox.querySelectorAll(
+      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+    )
+
+    const focusable = [...focusableElements].filter(
+      (element) => element.getClientRects().length > 0,
+    )
+
+    if (!focusable.length) {
+      e.preventDefault()
+      return
+    }
+
+    const firstElement = focusable[0]
+    const lastElement = focusable[focusable.length - 1]
+
+    // Shift + Tab: move to last element
+    if (
+      e.shiftKey &&
+      (document.activeElement === firstElement || !lightbox.contains(document.activeElement))
+    ) {
+      e.preventDefault()
+      lastElement.focus()
+    }
+
+    // Tab: move to first element
+    else if (
+      !e.shiftKey &&
+      (document.activeElement === lastElement || !lightbox.contains(document.activeElement))
+    ) {
+      e.preventDefault()
+      firstElement.focus()
+    }
   }
 })
 
@@ -77,7 +133,7 @@ document.addEventListener('keydown', (e) => {
   // Obfuscated email (base64 encoded: "contact.marijak@gmail.com")
   const encodedEmail = 'Y29udGFjdC5tYXJpamFrQGdtYWlsLmNvbQ=='
 
-  // Decode base64
+  // Decode email
   const decodeEmail = (encoded) => {
     try {
       return atob(encoded)
@@ -88,11 +144,9 @@ document.addEventListener('keydown', (e) => {
 
   const email = decodeEmail(encodedEmail)
 
-  if (!email) {
-    return
-  }
+  if (!email) return
 
-  // Find all elements that need email protection
+  // Find elements that need email protection
   const emailElements = document.querySelectorAll('[data-email]')
 
   emailElements.forEach((element) => {
@@ -100,12 +154,9 @@ document.addEventListener('keydown', (e) => {
     const mailtoLink = `mailto:${email}`
 
     if (isIcon) {
-      // For icons, update the href and keep the SVG
-      const svg = element.querySelector('svg')
       element.setAttribute('href', mailtoLink)
       element.setAttribute('aria-label', `Email: ${email}`)
     } else {
-      // For text links, create the full link
       const link = document.createElement('a')
       link.href = mailtoLink
       link.textContent = email
